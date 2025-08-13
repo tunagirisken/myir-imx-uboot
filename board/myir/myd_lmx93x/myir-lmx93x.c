@@ -263,7 +263,26 @@ static void board_gpio_init(void)
 	struct gpio_desc desc;
 	struct gpio_desc desc_eth0;
 	struct gpio_desc desc_eth1;
+	// struct gpio_desc desc_gpio4_15;
 	int ret;
+
+	/* Set GPIO4_15 to high */
+    // ret = dm_gpio_lookup_name("GPIO4_15", &desc_gpio4_15);
+    // if (ret)
+	// {
+    //     printf("Failed to lookup GPIO4_15\n");
+    //     return;
+    // }
+
+    // ret = dm_gpio_request(&desc_gpio4_15, "gpio4_15");
+    // if (ret)
+	// {
+    //     printf("Failed to request GPIO4_15\n");
+    //     return;
+    // }
+
+    // dm_gpio_set_dir_flags(&desc_gpio4_15, GPIOD_IS_OUT);
+    // dm_gpio_set_value(&desc_gpio4_15, 1);
 
 	/* Reset ETH0  ETH1 PHY */
         ret = dm_gpio_lookup_name("GPIO3_22", &desc_eth0);
