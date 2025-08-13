@@ -146,8 +146,7 @@
 };
 
 &fec {
-	phy-reset-duration = <15>;
-	phy-reset-post-delay = <100>;
+    status = "disabled";
 };
 
 &ethphy1 {
