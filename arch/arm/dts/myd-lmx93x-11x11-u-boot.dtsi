@@ -145,15 +145,6 @@
 	u-boot,dm-spl;
 };
 
-&fec {
-    status = "disabled";
-};
-
-&ethphy1 {
-	reset-assert-us = <15000>;
-	reset-deassert-us = <100000>;
-};
-
 &usbotg1 {
 	status = "okay";
 	extcon = <&ptn5110>;

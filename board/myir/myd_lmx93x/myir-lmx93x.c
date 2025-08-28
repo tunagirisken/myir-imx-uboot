@@ -261,52 +261,33 @@ static int setup_eqos(void)
 static void board_gpio_init(void)
 {
 	struct gpio_desc desc;
-	struct gpio_desc desc_eth0;
-	struct gpio_desc desc_eth1;
-	// struct gpio_desc desc_gpio4_15;
+	// struct gpio_desc desc_eth0;
+	// struct gpio_desc desc_eth1;
 	int ret;
 
-	/* Set GPIO4_15 to high */
-    // ret = dm_gpio_lookup_name("GPIO4_15", &desc_gpio4_15);
-    // if (ret)
-	// {
-    //     printf("Failed to lookup GPIO4_15\n");
-    //     return;
-    // }
+	// /* Reset ETH0  ETH1 PHY */
+    //     ret = dm_gpio_lookup_name("GPIO3_22", &desc_eth0);
+    //     if (ret)
+    //             return;
 
-    // ret = dm_gpio_request(&desc_gpio4_15, "gpio4_15");
-    // if (ret)
-	// {
-    //     printf("Failed to request GPIO4_15\n");
-    //     return;
-    // }
+    //     ret = dm_gpio_request(&desc_eth0, "eth0_rst");
+    //     if (ret)
+    //             return;
+	// 	  ret = dm_gpio_lookup_name("GPIO3_24", &desc_eth1);
+    //     if (ret)
+    //             return;
 
-    // dm_gpio_set_dir_flags(&desc_gpio4_15, GPIOD_IS_OUT);
-    // dm_gpio_set_value(&desc_gpio4_15, 1);
+    //     ret = dm_gpio_request(&desc_eth1, "eth1_rst");
+    //     if (ret)
+    //             return;
+    //     dm_gpio_set_dir_flags(&desc_eth0, GPIOD_IS_OUT);
+    //     dm_gpio_set_value(&desc_eth0, 1);
+	// 	dm_gpio_set_dir_flags(&desc_eth1, GPIOD_IS_OUT);
+    //     dm_gpio_set_value(&desc_eth1, 1);
 
-	/* Reset ETH0  ETH1 PHY */
-        ret = dm_gpio_lookup_name("GPIO3_22", &desc_eth0);
-        if (ret)
-                return;
-
-        ret = dm_gpio_request(&desc_eth0, "eth0_rst");
-        if (ret)
-                return;
-		  ret = dm_gpio_lookup_name("GPIO3_24", &desc_eth1);
-        if (ret)
-                return;
-
-        ret = dm_gpio_request(&desc_eth1, "eth1_rst");
-        if (ret)
-                return;
-        dm_gpio_set_dir_flags(&desc_eth0, GPIOD_IS_OUT);
-        dm_gpio_set_value(&desc_eth0, 1);
-		dm_gpio_set_dir_flags(&desc_eth1, GPIOD_IS_OUT);
-        dm_gpio_set_value(&desc_eth1, 1);
-
-        udelay(10000);
-        dm_gpio_set_value(&desc_eth0, 0);
-		dm_gpio_set_value(&desc_eth1, 0);
+    //     udelay(10000);
+    //     dm_gpio_set_value(&desc_eth0, 0);
+	// 	dm_gpio_set_value(&desc_eth1, 0);
      
 
 	/* Enable EXT1_PWREN for PCIE_3.3V */
@@ -355,11 +336,11 @@ int board_init(void)
 	setup_typec();
 #endif
 
-	if (IS_ENABLED(CONFIG_FEC_MXC))
-		setup_fec();
+	// if (IS_ENABLED(CONFIG_FEC_MXC))
+	// 	setup_fec();
 
-	if (IS_ENABLED(CONFIG_DWC_ETH_QOS))
-		setup_eqos();
+	// if (IS_ENABLED(CONFIG_DWC_ETH_QOS))
+	// 	setup_eqos();
 
 	board_gpio_init();
 
