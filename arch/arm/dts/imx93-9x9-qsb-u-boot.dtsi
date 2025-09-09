@@ -133,6 +133,12 @@
 	u-boot,dm-spl;
 };
 
+&ethphy1 {
+	reset-gpios = <&pcal6524 15 GPIO_ACTIVE_LOW>;
+	reset-assert-us = <15000>;
+	reset-deassert-us = <100000>;
+};
+
 &usbotg1 {
 	status = "okay";
 	extcon = <&ptn5110>;
