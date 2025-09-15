@@ -261,34 +261,7 @@ static int setup_eqos(void)
 static void board_gpio_init(void)
 {
 	struct gpio_desc desc;
-	// struct gpio_desc desc_eth0;
-	// struct gpio_desc desc_eth1;
-	int ret;
-
-	// /* Reset ETH0  ETH1 PHY */
-    //     ret = dm_gpio_lookup_name("GPIO3_22", &desc_eth0);
-    //     if (ret)
-    //             return;
-
-    //     ret = dm_gpio_request(&desc_eth0, "eth0_rst");
-    //     if (ret)
-    //             return;
-	// 	  ret = dm_gpio_lookup_name("GPIO3_24", &desc_eth1);
-    //     if (ret)
-    //             return;
-
-    //     ret = dm_gpio_request(&desc_eth1, "eth1_rst");
-    //     if (ret)
-    //             return;
-    //     dm_gpio_set_dir_flags(&desc_eth0, GPIOD_IS_OUT);
-    //     dm_gpio_set_value(&desc_eth0, 1);
-	// 	dm_gpio_set_dir_flags(&desc_eth1, GPIOD_IS_OUT);
-    //     dm_gpio_set_value(&desc_eth1, 1);
-
-    //     udelay(10000);
-    //     dm_gpio_set_value(&desc_eth0, 0);
-	// 	dm_gpio_set_value(&desc_eth1, 0);
-     
+	int ret;     
 
 	/* Enable EXT1_PWREN for PCIE_3.3V */
 	ret = dm_gpio_lookup_name("gpio@22_13", &desc);
@@ -335,12 +308,6 @@ int board_init(void)
 #ifdef CONFIG_USB_TCPC
 	setup_typec();
 #endif
-
-	// if (IS_ENABLED(CONFIG_FEC_MXC))
-	// 	setup_fec();
-
-	// if (IS_ENABLED(CONFIG_DWC_ETH_QOS))
-	// 	setup_eqos();
 
 	board_gpio_init();
 
