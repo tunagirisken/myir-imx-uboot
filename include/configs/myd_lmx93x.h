@@ -49,41 +49,12 @@
 	"emmc_dev=0\0"\
 	"sd_dev=1\0" \
 
-#define LTE_CONTROL_ENV \
-	"lte_power_on=echo Turning ON LTE power...; " \
-		"gpio set gpio4_15; " \
-		"echo LTE power enabled (GPIO4_15=HIGH)\0" \
-	"lte_power_off=echo Turning OFF LTE power...; " \
-		"gpio clear gpio4_15; " \
-		"echo LTE power disabled (GPIO4_15=LOW)\0" \
-	"lte_module_on=echo Starting LTE module...; " \
-		"gpio set gpio2_5; " \
-		"echo Waiting 2 seconds...; " \
-		"sleep 2; " \
-		"gpio clear gpio2_5; " \
-		"echo LTE module start sequence completed (GPIO2_5: 2s HIGH->LOW)\0" \
-	"lte_module_off=echo Stopping LTE module...; " \
-		"gpio set gpio2_5; " \
-		"echo Waiting 3 seconds...; " \
-		"sleep 3; " \
-		"gpio clear gpio2_5; " \
-		"echo LTE module stop sequence completed (GPIO2_5: 3s HIGH->LOW)\0" \
-	"lte_start=echo LTE startup sequence...; " \
-		"run lte_module_on; " \
-		"echo LTE module fully started\0" \
-	"lte_shutdown=echo LTE shutdown sequence...; " \
-		"run lte_module_off; " \
-		"sleep 1; " \
-		"run lte_power_off; " \
-		"echo LTE module fully stopped\0"
-
 /* Initial environment variables */
 #define CFG_EXTRA_ENV_SETTINGS		\
 	JAILHOUSE_ENV \
 	CFG_MFG_ENV_SETTINGS \
 	BOOTENV \
 	AHAB_ENV \
-	LTE_CONTROL_ENV \
 	"scriptaddr=0x83500000\0" \
 	"custom_env=0016-KARLOS\0" \
 	"kernel_addr_r=" __stringify(CONFIG_SYS_LOAD_ADDR) "\0" \
