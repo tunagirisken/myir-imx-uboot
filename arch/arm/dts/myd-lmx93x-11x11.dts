@@ -70,25 +70,6 @@
 	usdhc3_pwrseq: usdhc3_pwrseq {
 		compatible = "mmc-pwrseq-simple";
 	};
-
-dsi_host: dsi-host {
-		compatible = "synopsys,dw-mipi-dsi";
-		status = "okay";
-	};
-
-};
-
-&dphy {
-	status = "okay";
-};
-
-&dsi {
-	status = "okay";
-};
-
-&lcdif {
-	status = "okay";
-	assigned-clock-rates = <484000000>, <121000000>, <400000000>, <133333333>;
 };
 
 &lpi2c1 {
@@ -100,6 +81,11 @@ dsi_host: dsi-host {
 	pinctrl-1 = <&pinctrl_lpi2c1>;
 	status = "okay";
 
+		eeprom: 24c32@50 {
+        compatible = "atmel,24c32";
+		reg = <0x50>;
+		pagesize = <32>;
+	};
 };
 
 &lpi2c2 {
@@ -110,13 +96,7 @@ dsi_host: dsi-host {
 	pinctrl-0 = <&pinctrl_lpi2c2>;
 	pinctrl-1 = <&pinctrl_lpi2c2>;
 	status = "okay";
-
-	eeprom: 24c32@50 {
-                compatible = "atmel,24c32";
-                reg = <0x50>;
-                pagesize = <32>;
-        };
-
+	
 	pmic@25 {
 		compatible = "nxp,pca9451a";
 		reg = <0x25>;
@@ -189,7 +169,6 @@ dsi_host: dsi-host {
 			};
 		};
 	};
-
 
 	adp5585gpio: gpio@34 {
 		compatible = "adp5585";
@@ -334,10 +313,6 @@ dsi_host: dsi-host {
 	no-mmc;
 };
 
-&usdhc3 {
-	status = "disabled";
-};
-
 &flexspi1 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_flexspi>;
@@ -377,6 +352,13 @@ dsi_host: dsi-host {
 		>;
 	};
 
+	pinctrl_lpi2c3: lpi2c3grp {
+		fsl,pins = <
+			MX93_PAD_GPIO_IO28__LPI2C3_SDA			0x40000b9e
+			MX93_PAD_GPIO_IO29__LPI2C3_SCL			0x40000b9e
+		>;
+	};
+
 	pinctrl_pcal6524: pcal6524grp {
 		fsl,pins = <
 			MX93_PAD_CCM_CLKO2__GPIO3_IO27			0x31e
@@ -394,13 +376,25 @@ dsi_host: dsi-host {
 		>;
 	};
 
-	pinctrl_lpi2c3: lpi2c3grp {
-		fsl,pins = <
-			MX93_PAD_GPIO_IO28__LPI2C3_SDA			0x40000b9e
-			MX93_PAD_GPIO_IO29__LPI2C3_SCL			0x40000b9e
-		>;
-	};
 
+
+	/*
+	* i.MX93 Pad Configuration Values
+	*
+	* Bit Layout: [23-13][12][11][10][9][8-7][6-1][0]
+	*             [Rsvd][HYS][R][PD][PU][FSEL][DSE][R]
+	*
+	* 0x11E = 0001 0001 1110
+	*   Bit 0    (Reserved)     : 0
+	*   Bit 6-1  (DSE)          : 01111 (medium drive strength)
+	*   Bit 8-7  (FSEL1)        : 01 (medium slew rate)
+	*   Bit 9    (PU)           : 0 (pull-up disabled)
+	*   Bit 10   (PD)           : 0 (pull-down disabled)
+	*   Bit 11   (Reserved)     : 0
+	*   Bit 12   (HYS)          : 0 (schmitt trigger disabled)
+	*   Bit 13-23 (Reserved)    : 00000000000
+	*
+	*/ 
 	pinctrl_gpio4_lte: gpio4-lte-grp {
 		fsl,pins = <
 			MX93_PAD_ENET1_TD3__GPIO4_IO02 0xFE
