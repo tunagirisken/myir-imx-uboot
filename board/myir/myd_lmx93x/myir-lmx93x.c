@@ -258,10 +258,19 @@ static int setup_eqos(void)
 	return 0;
 }
 
+/*
+ * LTE Modem (Quectel EC200U) Power-On Sequence:
+ * 1. Set GPIO4_15 HIGH (VBAT Power Enable)
+ * 2. Wait 50ms for VBAT stabilization  
+ * 3. Set GPIO2_5 HIGH (PWRKEY - keep HIGH)
+ * 4. Set GPIO4_3 HIGH (USB VBUS Enable)
+ * 
+ * Note: No pulse needed on PWRKEY, just keep it HIGH
+ */
 static void board_gpio_init(void)
 {
 	struct gpio_desc desc;
-	int ret;     
+	int ret;
 
 	/* Enable EXT1_PWREN for PCIE_3.3V */
 	ret = dm_gpio_lookup_name("gpio@22_13", &desc);
@@ -300,31 +309,87 @@ static void board_gpio_init(void)
 		dm_gpio_set_dir_flags(&desc, GPIOD_IS_OUT);
 		dm_gpio_set_value(&desc, 1);
 	}
+
+	/* LTE Modem Power-On Sequence */
+	printf("LTE Modem: Starting power-on sequence\n");
+
+	/* Step 1: Set GPIO4_15 HIGH (VBAT Power Enable) */
+	ret = dm_gpio_lookup_name("gpio@23_15", &desc);
+	if (ret) {
+		printf("LTE Modem: Failed to lookup GPIO4_15\n");
+		return;
+	}
+
+	ret = dm_gpio_request(&desc, "LTE_VBAT");
+	if (ret) {
+		printf("LTE Modem: Failed to request GPIO4_15\n");
+		return;
+	}
+
+	dm_gpio_set_dir_flags(&desc, GPIOD_IS_OUT);
+	dm_gpio_set_value(&desc, 1);
+	printf("LTE Modem: VBAT enabled (GPIO4_15 HIGH)\n");
+
+	/* Step 2: Wait for VBAT stabilization */
+	udelay(50000);  /* 50ms */
+
+	/* Step 3: Set GPIO2_5 HIGH (PWRKEY) */
+	ret = dm_gpio_lookup_name("gpio@21_5", &desc);
+	if (ret) {
+		printf("LTE Modem: Failed to lookup GPIO2_5\n");
+		return;
+	}
+
+	ret = dm_gpio_request(&desc, "LTE_PWRKEY");
+	if (ret) {
+		printf("LTE Modem: Failed to request GPIO2_5\n");
+		return;
+	}
+
+	dm_gpio_set_dir_flags(&desc, GPIOD_IS_OUT);
+	dm_gpio_set_value(&desc, 1);
+	printf("LTE Modem: PWRKEY enabled (GPIO2_5 HIGH)\n");
+
+	/* Step 4: Set GPIO4_3 HIGH (USB VBUS Enable) */
+	ret = dm_gpio_lookup_name("gpio@23_3", &desc);
+	if (ret) {
+		printf("LTE Modem: Failed to lookup GPIO4_3\n");
+		return;
+	}
+
+	ret = dm_gpio_request(&desc, "LTE_USB_VBUS");
+	if (ret) {
+		printf("LTE Modem: Failed to request GPIO4_3\n");
+		return;
+	}
+
+	dm_gpio_set_dir_flags(&desc, GPIOD_IS_OUT);
+	dm_gpio_set_value(&desc, 1);
+	printf("LTE Modem: USB VBUS enabled (GPIO4_3 HIGH)\n");
+
+	printf("LTE Modem: Power-on complete\n");
 }
 
 int board_init(void)
 {
 	int ret;
-#ifdef CONFIG_USB_TCPC
-	setup_typec();
-#endif
 
 	board_gpio_init();
 
-       if (!has_been_read) {
-               ret = read_eeprom();
-               if (ret)
-                       printf("Error %d reading EEPROM content!\n", ret);
-               has_been_read = (ret == 0) ? 1 : 0;
-               show_eeprom();
-       }
+	if (!has_been_read) {
+		ret = read_eeprom();
+		if (ret)
+			printf("Error %d reading EEPROM content!\n", ret);
+		has_been_read = (ret == 0) ? 1 : 0;
+		show_eeprom();
+	}
 
 	return 0;
 }
 
 int board_late_init(void)
 {
-printk("myir board:MYD-LMX93X");
+	printf("myir board:MYD-LMX93X\n");
 #ifdef CONFIG_ENV_IS_IN_MMC
 	board_late_mmc_env_init();
 #endif
