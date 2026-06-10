@@ -327,7 +327,7 @@
 	/* GPIO PINCTRL (LTE Module) */
 	pinctrl_gpio2_lte: gpio2-lte-grp {
 		fsl,pins = <
-			MX93_PAD_GPIO_IO05__GPIO2_IO05		0xFE
+			MX93_PAD_GPIO_IO06__GPIO2_IO06		0xFE
 		>;
 	};
 
