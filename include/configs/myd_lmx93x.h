@@ -71,17 +71,17 @@
 	"bootm_size=0x10000000\0" \
 	"mmcdev=" __stringify(CONFIG_SYS_MMC_ENV_DEV)"\0" \
 	"mmcpart=1\0" \
-	"mmcroot=/dev/mmcblk1p2 rootwait rw\0" \
-	"boot_limit=10\0" \
-        "mmcbootpart=2\0" \
-        "mmcbootpart_back=2\0" \
+	"mmcroot=/dev/mmcblk${mmcdev}p${mmcbootpart} rootwait rw\0" \
+	"boot_limit=3\0" \
+	"mmcbootpart=2\0" \
+	"mmcbootpart_back=3\0" \
 	"mmcautodetect=yes\0" \
 	"mmcargs=setenv bootargs ${jh_clk} console=${console} root=${mmcroot} rootwait rw usbcore.autosuspend=-1\0 " \
 	"loadbootscript=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${script};\0" \
 	"bootscript=echo Running bootscript from mmc ...; " \
 		"source\0" \
-	"loadimage=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0" \
-	"loadfdt=fatload mmc ${mmcdev}:${mmcpart} ${fdt_addr_r} ${fdtfile}\0" \
+	"loadimage=ext4load mmc ${mmcdev}:${mmcbootpart} ${loadaddr} /boot/${image}\0" \
+	"loadfdt=ext4load mmc ${mmcdev}:${mmcbootpart} ${fdt_addr_r} /boot/${fdtfile}\0" \
 	"loadcntr=fatload mmc ${mmcdev}:${mmcpart} ${cntr_addr} ${cntr_file}\0" \
 	"auth_os=auth_cntr ${cntr_addr}\0" \
 	"boot_os=booti ${loadaddr} - ${fdt_addr_r};\0" \
@@ -134,31 +134,35 @@
 			"fi;" \
 		"fi;\0" \
 	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
-		"mmc dev ${mmcdev}; if mmc rescan; then " \
-		   "if run loadbootscript; then " \
-			   "run bootscript; " \
-		   "else " \
-			   "if test ${sec_boot} = yes; then " \
-				   "if run loadcntr; then " \
-					   "run mmcboot; " \
-				   "else run netboot; " \
-				   "fi; " \
-			    "else " \
-				   "if run loadimage; then " \
-       		            "if test ${boot_limit} -gt 0 ;then "\
-                	    	"setexpr boot_limit   ${boot_limit} - 1 ;"\
-                        	"setenv boot_limit ${boot_limit} ;"\
-                            "saveenv ;"\
-                        	"setenv mmcroot /dev/mmcblk${mmcdev}p2 rootwait rw;" \
-                       	"else " \
-                            "setenv mmcroot /dev/mmcblk${mmcdev}p2 rootwait rw;" \
-                        "fi;" \
-					   "run mmcboot; " \
-				   "else run netboot; " \
-				   "fi; " \
-				"fi; " \
-		   "fi; " \
-	   "fi;"
+	"mmc dev ${mmcdev}; if mmc rescan; then " \
+	   "if run loadbootscript; then " \
+		   "run bootscript; " \
+	   "else " \
+		   "if test ${sec_boot} = yes; then " \
+			   "if run loadcntr; then " \
+				   "run mmcboot; " \
+			   "else run netboot; " \
+			   "fi; " \
+		    "else " \
+			   "if test ${boot_limit} -le 0; then " \
+				   "echo WARN: boot_limit exhausted on slot ${mmcbootpart}, falling back to ${mmcbootpart_back}; " \
+				   "setenv mmcbootpart_tmp ${mmcbootpart}; " \
+				   "setenv mmcbootpart ${mmcbootpart_back}; " \
+				   "setenv mmcbootpart_back ${mmcbootpart_tmp}; " \
+				   "setenv mmcbootpart_tmp; " \
+				   "setenv boot_limit 3; " \
+			   "fi; " \
+			   "setexpr boot_limit ${boot_limit} - 1; " \
+			   "setenv boot_limit ${boot_limit}; " \
+			   "setenv mmcroot /dev/mmcblk${mmcdev}p${mmcbootpart} rootwait rw; " \
+			   "saveenv; " \
+			   "if run loadimage && run loadfdt; then " \
+				   "run mmcboot; " \
+			   "else run netboot; " \
+			   "fi; " \
+			"fi; " \
+	   "fi; " \
+   "fi;"
 
 /* Link Definitions */
 
